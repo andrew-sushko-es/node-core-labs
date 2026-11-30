@@ -4,11 +4,13 @@ setInterval(() => {
   console.log(++counter);
 }, 1000);
 const longTask = () => {
-  for (let i = 0; i < 100_000; i++) {
-    console.log("LongTask");
+  let count = 0;
+  for (let i = 0; i < 1_000_000_000; i++) {
+    count++;
   }
+  return count;
 };
 const start = perf.performance.now();
-longTask();
+console.log(longTask());
 const end = perf.performance.now();
 console.log("duration: ", end - start);

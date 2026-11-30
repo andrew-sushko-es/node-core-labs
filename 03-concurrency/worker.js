@@ -1,11 +1,14 @@
-const { parentPort } = require("worker_threads");
-
+const { parentPort, workerData } = require("worker_threads");
+console.log(workerData);
 const longTask = () => {
-  for (let i = 0; i < 10_000_000; i++) {
-    console.log("LongTask");
+  let count = 0;
+  for (let i = 0; i < workerData.count; i++) {
+    count++;
   }
+  return count;
 };
-longTask();
-parentPort.postMessage("staus", {
+
+parentPort.postMessage({
   status: "finished",
+  data: longTask(),
 });

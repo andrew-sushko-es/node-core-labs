@@ -1,14 +1,17 @@
 const perf = require("node:perf_hooks");
+const path = require("path");
 const { Worker } = require("node:worker_threads");
 let counter = 0;
-setInterval(() => {
+const interval = setInterval(() => {
   console.log(++counter);
-}, 1000);
+}, 100);
 
 const runWorkerTask = () => {
   return new Promise((resolve, reject) => {
-    console.log(`${process.cwd()}/worker.js`);
-    const worker = new Worker(`${process.cwd()}/03-concurrency/worker.js`);
+    console.log(path.resolve(__dirname, "worker.js"));
+    const worker = new Worker(`${path.resolve(__dirname, "worker.js")}`, {
+      workerData: { count: 1_000_000_000 },
+    });
 
     worker.on("message", resolve);
     worker.on("error", reject);
@@ -21,7 +24,16 @@ const runWorkerTask = () => {
 };
 
 const start = perf.performance.now();
-const run = async () => runWorkerTask();
-run().then((result) => console.log(result));
-const end = perf.performance.now();
-console.log("duration: ", end - start);
+const run = async () => {
+  try {
+    return runWorkerTask();
+  } catch (error) {
+    throw error;
+  }
+};
+run().then((result) => {
+  console.log(result);
+  const end = perf.performance.now();
+  console.log("duration: ", end - start);
+  clearInterval(interval);
+});
